@@ -1,0 +1,51 @@
+module MyLib where
+
+import qualified Data.ByteString.Lazy as BL
+-- import Data.Csv (FromNamedRecord(parseNamedRecord), (.:))
+
+import Data.Char (ord)
+import Data.Csv (FromRecord (parseRecord), HasHeader (..), (.!))
+import qualified Data.Csv as Csv
+import Data.Vector (Vector)
+
+-- import qualified Data.Vector as V
+
+data Photo = Photo
+  { photoId :: Int,
+    photoNum :: Int,
+    pwf :: String
+  }
+  deriving (Show)
+
+-- instance FromNamedRecord Photo where
+--  parseNamedRecord v
+--    | V.length v == 3 = Photo <$> (v .: 0) <*> (v .: 1) <*> (v .: 2)
+--    | otherwise       = fail "Invalid number of fields"
+
+-- instance FromNamedRecord Photo where
+--  parseNamedRecord v =
+--    Photo <$> v .: "id"  <*> v .: "photo_num"  <*> v .: "pwf"
+
+instance FromRecord Photo where
+  parseRecord v =
+    Photo <$> v .! 0 <*> v .! 1 <*> v .! 2
+
+someFunc :: IO (Either String (Vector Photo))
+someFunc = do
+  let opts = Csv.defaultDecodeOptions {Csv.decDelimiter = fromIntegral (ord ';')}
+  csvData <- BL.readFile "/Users/zeus/Projects/tmp/.ds_ax/etradejanitor2/haskell/migrations/photo_riga_2.csv"
+  case Csv.decodeWith opts HasHeader csvData of
+    Left err ->
+      pure $ Left $ "Error decoding CSV: " ++ err
+    Right records ->
+      -- print (records :: V.Vector Photo)
+      pure $ Right records
+
+--
+-- someFunc2 :: IO ()
+-- someFunc2 = do
+--   let opts = Csv.defaultDecodeOptions {Csv.decDelimiter = fromIntegral (ord ';')}
+--   csvData <- BL.readFile "/Users/zeus/Projects/tmp/.ds_ax/etradejanitor2/haskell/migrations/photo_riga_2.csv"
+--   case Csv.decodeWith opts HasHeader csvData of
+--     Left err -> putStrLn $ "Error decoding CSV: " ++ err
+--     Right records -> print (records :: V.Vector (Int, Int, String))
