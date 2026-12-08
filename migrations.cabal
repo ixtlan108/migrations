@@ -26,7 +26,7 @@ version: 0.1.0.0
 -- The license under which the package is released.
 -- license: BSD-3-Clause
 -- The file containing the license text.
-license-file: LICENSE
+-- license-file: LICENSE
 -- The package author(s).
 author: Ixtlan
 -- An email address to which users can send suggestions, bug reports, and patches.
@@ -93,6 +93,7 @@ executable migrations
   build-depends:
     base ^>=4.20.2.0,
     migrations,
+    optparse-applicative,
 
   -- Directories containing source files.
   hs-source-dirs: app
