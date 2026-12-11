@@ -5,14 +5,16 @@ import Data.List (intercalate, isSuffixOf, sortBy)
 import Data.List.Split (splitOn)
 import Data.Maybe (catMaybes)
 import Data.Ord (Down (..), comparing)
+import Data.Time (getCurrentTime)
 import Data.Time.Clock (UTCTime)
--- import Data.Time.Clock.POSIX (posixSecondsToUTCTime, utcTimeToPOSIXSeconds)
-import Data.Time.Clock.POSIX (posixSecondsToUTCTime)
+import Data.Time.Clock.POSIX (posixSecondsToUTCTime, utcTimeToPOSIXSeconds)
 import Data.Time.Format (defaultTimeLocale, formatTime)
 import System.Directory (listDirectory)
 import System.FilePath (takeBaseName)
+import System.IO (IOMode (..), hPutStrLn, withFile)
 import Text.Printf (printf)
 
+-- import Data.Time.Clock.POSIX (posixSecondsToUTCTime, utcTimeToPOSIXSeconds)
 -- import Data.Time.LocalTime (utcToLocalTime, getCurrentTimeZone)
 
 ekebergvn :: FilePath
@@ -30,13 +32,7 @@ data Location = LoPg | LoMs | LoShared | TcPg | TcMs | TcShared | InsPg | InsMs 
 data Database = Postgres | MsSql | PgTest | MsTest
 
 data Migration = Migration
-  { comment :: String,
-    timestamp :: Int
-  }
-  deriving (Show)
-
-data UnixComment = UnixComment
-  { unix :: Integer, -- UTCTime,
+  { unix :: Int, -- UTCTime,
     comment :: String,
     tm :: String,
     loc :: Location
@@ -64,8 +60,11 @@ locationsFor PgTest =
 locationsFor MsTest =
   [LoShared, LoMs, TcShared, TcMs]
 
-defaultUc :: UnixComment
-defaultUc = UnixComment 0 "-" "-" LoPg
+toUnixTime :: UTCTime -> Int
+toUnixTime = round . utcTimeToPOSIXSeconds
+
+defaultUc :: Migration
+defaultUc = Migration 0 "-" "-" LoPg
 
 showUTC :: UTCTime -> String
 showUTC =
@@ -75,7 +74,7 @@ showUTC =
 -- formatTime defaultTimeLocale "%a %b %e %H:%M %Y"
 
 -- let tm = posixSecondsToUTCTime (fromIntegral (read unixtime :: Integer))
---  in Just $ UnixComment tm comment
+--  in Just $ Migration tm comment
 
 sqlFiles' :: FilePath -> IO [FilePath]
 sqlFiles' dir = filter (".sql" `isSuffixOf`) <$> listDirectory dir
@@ -97,16 +96,16 @@ prettyComment s =
   let tmp = capitalize s
    in intercalate " " $ splitOn "_" tmp
 
-unixtimeCommentSql' :: Location -> [String] -> Maybe UnixComment
+unixtimeCommentSql' :: Location -> [String] -> Maybe Migration
 unixtimeCommentSql' loc [unixtime, comment] =
-  let tm = read unixtime :: Integer
+  let tm = read unixtime :: Int
       pm = prettyComment comment
       utc = epochToUTC tm
       prettyTime = showUTC utc
-   in Just $ UnixComment tm pm prettyTime loc
+   in Just $ Migration tm pm prettyTime loc
 unixtimeCommentSql' _ _ = Nothing
 
-unixtimeCommentSql :: Location -> FilePath -> Maybe UnixComment
+unixtimeCommentSql :: Location -> FilePath -> Maybe Migration
 unixtimeCommentSql loc fp =
   let mp = takeBaseName fp
       spt = splitOn "__" mp
@@ -116,7 +115,7 @@ unixtimeCommentSql loc fp =
 -- The comparison is just compare with arguments flipped; no arithmetic.
 -- negate performs an actual integer negation on every element before each comparison.
 
-sortMigs :: Bool -> [UnixComment] -> [UnixComment]
+sortMigs :: Bool -> [Migration] -> [Migration]
 sortMigs asc items =
   if asc == True
     then
@@ -130,7 +129,7 @@ sortMigs asc items =
 --   else
 --     sortOn (negate . (.unix)) items
 
-fetchMigs :: Location -> IO [UnixComment]
+fetchMigs :: Location -> IO [Migration]
 fetchMigs loc = do
   files <- sqlFiles loc
   pure $ catMaybes $ map (unixtimeCommentSql loc) files
@@ -150,7 +149,7 @@ prnLoc InsPg = "[inserts/postgres]"
 prnLoc InsMs = "[inserts/mssql]"
 prnLoc InsShared = "[inserts/shared]"
 
-groupDigits :: Integer -> String
+groupDigits :: Int -> String
 groupDigits n =
   intercalate "," (map reverse (reverse (split3 (reverse (show n)))))
   where
@@ -158,7 +157,7 @@ groupDigits n =
     split3 (a : b : c : rest) = [a, b, c] : split3 rest
     split3 rest = [reverse rest]
 
-prnMig :: UnixComment -> IO ()
+prnMig :: Migration -> IO ()
 prnMig uc = do
   line
   printf "%-20sKey: %s tm: %s, %s\n" (prnLoc uc.loc) (groupDigits uc.unix) uc.tm uc.comment
@@ -170,13 +169,32 @@ prnMigs db asc = do
   let migsx = sortMigs asc $ concat migs
   mapM_ prnMig migsx
   line
-  printf "Number of migs: %d\n" $ length migsx
+  printf "Number of migs: %d\n\n" $ length migsx
+
+migFileName :: Migration -> String
+migFileName mig =
+  printf "%s%s/%d__%s.sql" home (locationPath mig.loc) mig.unix mig.comment
+
+writeMig :: Migration -> IO ()
+writeMig mig =
+  let fn = migFileName mig
+   in withFile fn WriteMode $ \h -> do
+        hPutStrLn h $ printf "--- new migration %s ---\n" mig.tm
+        hPutStrLn h $ printf "insert into art.migrations (version,comment) values (%d,'%s');" mig.unix (prettyComment mig.comment)
+
+newMig :: Location -> String -> IO Migration
+newMig loc comment = do
+  tm <- getCurrentTime
+  let unix = toUnixTime tm
+  let mig = Migration unix comment (showUTC tm) loc
+  pure mig
 
 demo :: IO ()
 demo =
-  prnMigs Postgres True
+  newMig LoPg "this_is_a_test"
+    *> prnMigs Postgres True
 
--- demo2 :: IO [UnixComment]
+-- demo2 :: IO [Migration]
 -- demo2 = do
 --   files <- sqlFiles LoPg -- montebello
 --   let result = catMaybes $ map (unixtimeCommentSql LoPg) files
