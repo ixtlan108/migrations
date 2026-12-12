@@ -74,6 +74,7 @@ library
     vector,
     split, 
     time,
+    optparse-applicative,
 
   -- Directories containing source files.
   hs-source-dirs: src

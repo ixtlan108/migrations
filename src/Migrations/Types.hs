@@ -30,6 +30,7 @@ data Location = LoPg | LoMs | LoShared | TcPg | TcMs | TcShared | InsPg | InsMs 
   deriving (Show)
 
 data Database = Postgres | MsSql | PgTest | MsTest
+  deriving (Show)
 
 data Migration = Migration
   { unix :: Int, -- UTCTime,
