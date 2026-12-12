@@ -51,6 +51,7 @@ common common-extensions
     NoFieldSelectors
     OverloadedRecordDot
     OverloadedStrings
+    RecordWildCards
     StrictData
 
 library
@@ -59,6 +60,9 @@ library
   -- Modules exported by the library.
   exposed-modules:
     Migrations.Types
+    Migrations.Db
+    Migrations.Migs
+    Migrations.Options
 
   -- Modules included in this library but not exported.
   -- other-modules:
@@ -74,6 +78,10 @@ library
     vector,
     split, 
     time,
+    text,
+    optparse-applicative,
+    mssql-simple >= 0.7,
+    mtl,
 
   -- Directories containing source files.
   hs-source-dirs: src
@@ -94,6 +102,7 @@ executable migrations
     base ^>=4.20.2.0,
     migrations,
     optparse-applicative,
+    mtl,
 
   -- Directories containing source files.
   hs-source-dirs: app
