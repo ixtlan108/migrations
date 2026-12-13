@@ -14,28 +14,27 @@ dbReader = eitherReader $ \s -> case s of
   _ -> Left "Invalid database option"
 
 dbOpt :: Parser Database
-dbOpt = option dbReader (long "db" <> metavar "pg|ms|tpg|tms")
+dbOpt = option dbReader (long "db" <> metavar "pg|ms|tpg|tms" <> help "Database")
 
 locReader :: ReadM Location
 locReader = eitherReader $ \s -> case s of
-  "lpg" -> Right LoPg
-  "lms" -> Right LoMs
-  "lsh" -> Right LoShared
-  "ltpg" -> Right TcPg
-  "ltms" -> Right TcMs
-  "ltsh" -> Right TcShared
-  "lipg" -> Right InsPg
-  "lims" -> Right InsMs
-  "lish" -> Right InsShared
+  "pg" -> Right LoPg
+  "ms" -> Right LoMs
+  "sh" -> Right LoShared
+  "tpg" -> Right TcPg
+  "tms" -> Right TcMs
+  "tsh" -> Right TcShared
+  "ipg" -> Right InsPg
+  "ims" -> Right InsMs
+  "ish" -> Right InsShared
   _ -> Left "Invalid location option"
 
 locOpt :: Parser Location
-locOpt = option locReader (long "loc" <> metavar "lpg|lms|lsh|ltpg|ltms|ltsh|lipg|lims|lish")
+locOpt = option locReader (long "loc" <> metavar "pg|ms|sh|tpg|tms|tsh|ipg|ims|ish" <> help "Location")
 
 data Options = Options
-  { hello :: String,
-    quiet :: Bool,
-    level :: Int,
+  { newMig :: Bool,
+    comment :: Maybe String,
     loc :: Maybe Location,
     db :: Maybe Database
   }
@@ -43,16 +42,18 @@ data Options = Options
 optsParser :: Parser Options
 optsParser =
   Options
-    <$> strOption (long "hello" <> metavar "TARGET" <> help "Greeting target")
-    <*> switch (long "quiet" <> short 'q' <> help "Be quiet")
-    <*> option auto (long "level" <> short 'n' <> value 1 <> showDefault <> metavar "INT")
+    <$> switch (long "newmig" <> short 'q' <> help "If true -> new migration (loc and comment are mandatory). Otherwise db is mandatory.")
+    <*> optional (strOption (long "comment" <> short 'c' <> metavar "COMMENT" <> help "New migration commment"))
     <*> optional locOpt
     <*> optional dbOpt
 
+-- <$> strOption (long "hello" <> metavar "TARGET" <> help "Greeting target")
+-- <*> option auto (long "level" <> short 'n' <> value 1 <> showDefault <> metavar "INT")
+
 main :: IO ()
 main =
-  execParser info' >>= \(Options h q n loc db) ->
-    putStrLn $ if q then "" else "Hello, " ++ h ++ replicate n '!' ++ " " ++ (show loc) ++ " " ++ (show db)
+  execParser info' >>= \(Options newMig comment loc db) ->
+    putStrLn $ if newMig then "New migrations" else "Print migrations"
   where
     info' =
       info
