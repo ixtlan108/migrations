@@ -32,6 +32,8 @@ locReader = eitherReader $ \s -> case s of
 locOpt :: Parser Location
 locOpt = option locReader (long "loc" <> metavar "pg|ms|sh|tpg|tms|tsh|ipg|ims|ish" <> help "Location")
 
+-- newtype Comment = Comment String
+
 data Options = Options
   { newMig :: Bool,
     comment :: Maybe String,
@@ -52,10 +54,26 @@ optsParser =
 
 main :: IO ()
 main =
-  execParser info' >>= \(Options newMig comment loc db) ->
-    putStrLn $ if newMig then "New migrations" else "Print migrations"
+  execParser info' >>= \opt ->
+    if opt.newMig == True
+      then
+        runNewMigration opt.loc opt.comment
+      else
+        runPrnMigs opt.db
   where
     info' =
       info
         (optsParser <**> helper)
         (fullDesc <> progDesc "Database migrations")
+
+runNewMigration :: Maybe Location -> Maybe String -> IO ()
+runNewMigration (Just loc) (Just comment) =
+  putStrLn $ "runNewMigration: " <> show loc <> ", " <> show comment
+runNewMigration _ _ =
+  putStrLn "Missing options for runNewMigration "
+
+runPrnMigs :: Maybe Database -> IO ()
+runPrnMigs (Just db) =
+  putStrLn $ "runPrnMigs: " <> show db
+runPrnMigs _ =
+  putStrLn "Missing database for runPrnMigs"
