@@ -3,6 +3,7 @@
 module Main (main) where
 
 import Migrations.Types (Database (..), Location (..))
+import qualified Migrations.Types as T
 import Options.Applicative
 
 dbReader :: ReadM Database
@@ -68,12 +69,17 @@ main =
 
 runNewMigration :: Maybe Location -> Maybe String -> IO ()
 runNewMigration (Just loc) (Just comment) =
-  putStrLn $ "runNewMigration: " <> show loc <> ", " <> show comment
+  (putStrLn $ "runNewMigration: " <> show loc <> ", " <> show comment)
+    >> T.newMig loc comment
+    >>= T.writeMig
 runNewMigration _ _ =
   putStrLn "Missing options for runNewMigration "
 
 runPrnMigs :: Maybe Database -> IO ()
 runPrnMigs (Just db) =
-  putStrLn $ "runPrnMigs: " <> show db
+  ( putStrLn $
+      "runPrnMigs: " <> show db
+  )
+    >> T.prnMigs db True
 runPrnMigs _ =
   putStrLn "Missing database for runPrnMigs"
