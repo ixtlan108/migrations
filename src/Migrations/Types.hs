@@ -24,7 +24,7 @@ montebello :: FilePath
 montebello = "/Users/zeus/Projects/PWSQLDB/database/migrations/"
 
 home :: FilePath
-home = ekebergvn -- montebello
+home = montebello -- ekebergvn -- montebello
 
 data Location = LoPg | LoMs | LoShared | TcPg | TcMs | TcShared | InsPg | InsMs | InsShared
   deriving (Show)
