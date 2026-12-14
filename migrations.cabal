@@ -59,6 +59,7 @@ library
   -- Modules exported by the library.
   exposed-modules:
     Migrations.Types
+    Migrations.Db
 
   -- Modules included in this library but not exported.
   -- other-modules:
@@ -75,6 +76,7 @@ library
     split, 
     time,
     optparse-applicative,
+    mssql-simple >= 0.7,
 
   -- Directories containing source files.
   hs-source-dirs: src

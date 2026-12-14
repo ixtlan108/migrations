@@ -40,6 +40,7 @@ data Options = Options
     comment :: Maybe String,
     loc :: Maybe Location,
     db :: Maybe Database
+    -- ascending :: Bool
   }
 
 optsParser :: Parser Options
