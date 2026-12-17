@@ -2,7 +2,7 @@
 
 module Main (main) where
 
-import Migrations.Types (Database (..), Location (..))
+import Migrations.Types (Database (..), Location (..), Site (..))
 import qualified Migrations.Types as T
 import Options.Applicative
 
@@ -33,13 +33,23 @@ locReader = eitherReader $ \s -> case s of
 locOpt :: Parser Location
 locOpt = option locReader (long "loc" <> metavar "pg|ms|sh|tpg|tms|tsh|ipg|ims|ish" <> help "Location")
 
+siteReader :: ReadM Site
+siteReader = eitherReader $ \s -> case s of
+  "m" -> Right Montebello
+  "e" -> Right Ekebergvn
+  _ -> Left "Invalid site option"
+
+siteOpt :: Parser Site
+siteOpt = option siteReader (long "site" <> metavar "m (Montebello) | e (Ekebergvn)" <> help "Site")
+
 -- newtype Comment = Comment String
 
 data Options = Options
   { newMig :: Bool,
     comment :: Maybe String,
     loc :: Maybe Location,
-    db :: Maybe Database
+    db :: Maybe Database,
+    site :: Site
     -- ascending :: Bool
   }
 
@@ -50,6 +60,7 @@ optsParser =
     <*> optional (strOption (long "comment" <> short 'c' <> metavar "COMMENT" <> help "New migration commment"))
     <*> optional locOpt
     <*> optional dbOpt
+    <*> siteOpt
 
 -- <$> strOption (long "hello" <> metavar "TARGET" <> help "Greeting target")
 -- <*> option auto (long "level" <> short 'n' <> value 1 <> showDefault <> metavar "INT")

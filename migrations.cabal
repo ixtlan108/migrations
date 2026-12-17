@@ -60,6 +60,7 @@ library
   exposed-modules:
     Migrations.Types
     Migrations.Db
+    Migrations.Migs
 
   -- Modules included in this library but not exported.
   -- other-modules:
