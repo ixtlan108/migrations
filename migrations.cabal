@@ -61,6 +61,7 @@ library
     Migrations.Types
     Migrations.Db
     Migrations.Migs
+    Migrations.Options
 
   -- Modules included in this library but not exported.
   -- other-modules:
