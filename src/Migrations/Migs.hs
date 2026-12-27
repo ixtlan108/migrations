@@ -157,3 +157,5 @@ newMig loc comment = do
   let unix = toUnixTime tm
   let mig = Migration unix comment (showUTC tm) loc
   pure mig
+
+----------------------------------------------------

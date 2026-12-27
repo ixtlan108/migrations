@@ -46,14 +46,23 @@ siteOpt :: Parser Site
 siteOpt = option siteReader (long "site" <> metavar "v (HarborView) | m (Montebello) | e (Ekebergvn)" <> help "Site")
 
 -- newtype Comment = Comment String
+data Action = PrintMigrations | NewMigration | CheckMigrations
+  deriving (Show)
+
+actionReader :: ReadM Action
+actionReader = eitherReader $ \s -> case s of
+  _ -> Left "Invalid database option"
+
+actionOpt :: Parser Action
+actionOpt = option actionReader (long "db" <> metavar "pg|ms|tpg|tms" <> help "Database")
 
 data Options = Options
   { newMig :: Bool,
     comment :: Maybe String,
     loc :: Maybe Location,
     db :: Maybe Database,
-    site :: Site
-    -- ascending :: Bool
+    site :: Site,
+    fetchLatestDbMigs :: Bool
   }
 
 optsParser :: Parser Options
@@ -64,6 +73,7 @@ optsParser =
     <*> optional locOpt
     <*> optional dbOpt
     <*> siteOpt
+    <*> switch (long "dbmigs" <> short 'm' <> help "If true, fetch current migrations from database. Only actual with -q == false")
 
 -- <$> strOption (long "hello" <> metavar "TARGET" <> help "Greeting target")
 -- <*> option auto (long "level" <> short 'n' <> value 1 <> showDefault <> metavar "INT")

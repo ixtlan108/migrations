@@ -5,8 +5,6 @@ module Migrations.Types where
 -- import Data.Time.Clock.POSIX (posixSecondsToUTCTime, utcTimeToPOSIXSeconds)
 -- import Data.Time.LocalTime (utcToLocalTime, getCurrentTimeZone)
 
-import Control.Monad.Reader (MonadIO, MonadReader, ReaderT)
-
 data Migration
   = Migration
   { unix :: Int, -- UTCTime,
@@ -18,6 +16,12 @@ data Migration
 
 data Env = Env
   { site :: Site
+  }
+  deriving (Show)
+
+data Env2 = Env2
+  { site :: Site,
+    db :: Database
   }
   deriving (Show)
 
@@ -92,6 +96,13 @@ databaseName PgTest = "klaxton_itest"
 databaseName MsSql = "PWSQLDB"
 databaseName MsTest = "PWSQLDB_ATEST"
 databaseName Trader = "trader"
+
+csvName :: Database -> String
+csvName Postgres = "postgres.csv"
+csvName PgTest = "tcp.csv"
+csvName MsSql = "mssql.csv"
+csvName MsTest = "tcm.csv"
+csvName Trader = "trader.csv"
 
 -- formatTime defaultTimeLocale "%a %b %e %H:%M:%S %Y"
 -- formatTime defaultTimeLocale "%a %b %e %H:%M %Y"
