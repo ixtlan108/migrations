@@ -61,6 +61,8 @@ library
   exposed-modules:
     Migrations.Types
     Migrations.Db
+    Migrations.DB.Postgres
+    Migrations.DB.MsSql
     Migrations.Migs
     Migrations.Options
 
@@ -82,6 +84,8 @@ library
     optparse-applicative,
     mssql-simple >= 0.7,
     mtl,
+    hasql >= 2.2,
+    pqi-ffi,
 
   -- Directories containing source files.
   hs-source-dirs: src
