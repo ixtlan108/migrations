@@ -11,7 +11,7 @@ import Data.Time (getCurrentTime)
 import Data.Time.Clock (UTCTime)
 import Data.Time.Clock.POSIX (posixSecondsToUTCTime, utcTimeToPOSIXSeconds)
 import Data.Time.Format (defaultTimeLocale, formatTime)
-import Migrations.Types (Env, Location (..), Migration (..))
+import Migrations.Types (Env (..), Location (..), Migration (..))
 import qualified Migrations.Types as T
 import System.Directory (listDirectory)
 import System.FilePath (takeBaseName)

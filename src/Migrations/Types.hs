@@ -21,7 +21,8 @@ data Env = Env
 
 data Env2 = Env2
   { site :: Site,
-    db :: Database
+    db :: Database,
+    fetchLatestMigs :: Bool
   }
   deriving (Show)
 
@@ -98,11 +99,11 @@ databaseName MsTest = "PWSQLDB_ATEST"
 databaseName Trader = "trader"
 
 csvName :: Database -> String
-csvName Postgres = "postgres.csv"
-csvName PgTest = "tcp.csv"
-csvName MsSql = "mssql.csv"
-csvName MsTest = "tcm.csv"
-csvName Trader = "trader.csv"
+csvName Postgres = "csv/postgres.csv"
+csvName PgTest = "csv/tcp.csv"
+csvName MsSql = "csv/mssql.csv"
+csvName MsTest = "csv/tcm.csv"
+csvName Trader = "csv/trader.csv"
 
 -- formatTime defaultTimeLocale "%a %b %e %H:%M:%S %Y"
 -- formatTime defaultTimeLocale "%a %b %e %H:%M %Y"

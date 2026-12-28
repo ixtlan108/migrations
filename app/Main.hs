@@ -3,8 +3,9 @@
 module Main (main) where
 
 import Control.Monad.Reader (runReaderT)
+import qualified Migrations.Db as DB
 import qualified Migrations.Migs as M
-import Migrations.Types (Database (..), Env (..), Location (..), Site (..))
+import Migrations.Types (Database (..), Env (..), Env2 (..), Location (..), Site (..))
 import qualified Migrations.Types as T
 import Options.Applicative
 
@@ -51,13 +52,16 @@ data Action = PrintMigrations | NewMigration | CheckMigrations
 
 actionReader :: ReadM Action
 actionReader = eitherReader $ \s -> case s of
+  "prn" -> Right PrintMigrations
+  "new" -> Right NewMigration
+  "ch" -> Right CheckMigrations
   _ -> Left "Invalid database option"
 
 actionOpt :: Parser Action
-actionOpt = option actionReader (long "db" <> metavar "pg|ms|tpg|tms" <> help "Database")
+actionOpt = option actionReader (long "act" <> metavar "prn (Print migrations) | new (New migration) | ch (Check migrations)" <> help "Action")
 
 data Options = Options
-  { newMig :: Bool,
+  { action :: Action,
     comment :: Maybe String,
     loc :: Maybe Location,
     db :: Maybe Database,
@@ -68,12 +72,13 @@ data Options = Options
 optsParser :: Parser Options
 optsParser =
   Options
-    <$> switch (long "newmig" <> short 'q' <> help "If true -> new migration (loc and comment are mandatory). Otherwise db is mandatory.")
+    -- <$> switch (long "newmig" <> short 'q' <> help "If true -> new migration (loc and comment are mandatory). Otherwise db is mandatory.")
+    <$> actionOpt
     <*> optional (strOption (long "comment" <> short 'c' <> metavar "COMMENT" <> help "New migration commment"))
     <*> optional locOpt
     <*> optional dbOpt
     <*> siteOpt
-    <*> switch (long "dbmigs" <> short 'm' <> help "If true, fetch current migrations from database. Only actual with -q == false")
+    <*> switch (long "dbmigs" <> short 'm' <> help "If true, fetch current migrations from database. Only actual with: --act == ch")
 
 -- <$> strOption (long "hello" <> metavar "TARGET" <> help "Greeting target")
 -- <*> option auto (long "level" <> short 'n' <> value 1 <> showDefault <> metavar "INT")
@@ -85,16 +90,37 @@ optsParser =
 main :: IO ()
 main =
   execParser info' >>= \opt ->
-    if opt.newMig == True
-      then
-        runNewMigration opt.loc opt.comment opt.site
-      else
-        runPrnMigs opt.db opt.site
+    case opt.action of
+      PrintMigrations -> runPrnMigs opt.db opt.site
+      NewMigration -> runNewMigration opt.loc opt.comment opt.site
+      CheckMigrations ->
+        runCheckMigrations opt.fetchLatestDbMigs opt.db opt.site
   where
     info' =
       info
         (optsParser <**> helper)
         (fullDesc <> progDesc "Database migrations")
+
+-- fetchLatestMigs :: Bool -> Maybe Database -> Site -> IO ()
+-- fetchLatestMigs doFetch db site =
+--   if doFetch == True
+--     then case db of
+--       Nothing ->
+--         putStrLn "Missing database for fetchLatestMigs"
+--       Just db1 ->
+--         runReaderT DB.writeDbMigsToCsv (Env2 site db1)
+--     else
+--       pure ()
+
+-- demo :: IO ()
+-- demo =
+--   fetchLatestMigs True (Just MsSql) Ekebergvn
+
+runCheckMigrations :: Bool -> Maybe Database -> Site -> IO ()
+runCheckMigrations fetchLatestMigs (Just db) site =
+  pure ()
+runCheckMigrations _ Nothing _ =
+  pure ()
 
 runNewMigration :: Maybe Location -> Maybe String -> Site -> IO ()
 runNewMigration (Just loc) (Just comment) site =

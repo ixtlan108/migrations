@@ -7,15 +7,23 @@ import Control.Exception (finally)
 -- import Database.MSSQLServer.Query (Only (..))
 
 -- import Data.Text.IO (hPutStrLn)
+
 import Control.Monad.IO.Class (liftIO)
 import Control.Monad.Reader (ReaderT, ask)
+import qualified Data.ByteString.Lazy as BL
+import Data.Char (ord)
+import Data.Csv (FromRecord (parseRecord), HasHeader (..), (.!))
+import qualified Data.Csv as Csv
 import Data.Text (Text)
+import Data.Vector (Vector)
+import qualified Data.Vector as V
 import Database.MSSQLServer.Connection (Connection)
 import qualified Database.MSSQLServer.Connection as C
 import Database.MSSQLServer.Query (FromRow)
 import qualified Database.MSSQLServer.Query as Q
 import GHC.Generics (Generic)
-import Migrations.Types (Database (..), Env2, databaseName)
+import Migrations.Types (Database (..), Env2 (..))
+import qualified Migrations.Types as T
 import System.Environment (lookupEnv)
 import System.IO (Handle, IOMode (..), hPutStrLn, withFile)
 import Text.Printf (printf)
@@ -25,6 +33,20 @@ data DbMig = DbMig
     comment :: Text
   }
   deriving (Show, Generic, FromRow)
+
+instance FromRecord DbMig where
+  parseRecord v =
+    DbMig <$> v .! 0 <*> v .! 1
+
+someFunc :: IO (Either String (Vector DbMig))
+someFunc = do
+  let opts = Csv.defaultDecodeOptions {Csv.decDelimiter = fromIntegral (ord ';')}
+  csvData <- BL.readFile "/Users/zeus/Projects/tmp/.ds_ax/etradejanitor2/haskell/migrations/photo_riga_2.csv"
+  case Csv.decodeWith opts HasHeader csvData of
+    Left err ->
+      pure $ Left $ "Error decoding CSV: " ++ err
+    Right records ->
+      pure $ Right records
 
 user :: String
 user = "Satosh"
@@ -39,7 +61,7 @@ getConn db pwd =
         C.defaultConnectSettings
           { C.csHost = "klaxton.database.windows.net",
             C.csPort = 1433,
-            C.csDatabase = databaseName db,
+            C.csDatabase = T.databaseName db,
             C.csAuthentication = C.SqlPassword user pwd
           }
    in C.connectWith settings
@@ -58,21 +80,25 @@ writeDbMigsToCsv' fn migs =
     hPutStrLn h "version;comment"
       *> mapM_ (writeMig h) migs
 
-writeDbMigsToCsv :: FilePath -> ReaderT Env2 IO ()
-writeDbMigsToCsv fp =
-  liftIO $
-    getPassword >>= \pwd ->
-      case pwd of
-        Nothing ->
-          putStrLn "Password not set"
-        Just pwd2 ->
-          getConn MsSql pwd2 >>= \conn ->
-            finally
-              ( fetchMigrations conn >>= \result ->
-                  writeDbMigsToCsv' fp result
-                    *> putStrLn "DbMigs written to CSV"
-              )
-              (C.close conn)
+writeDbMigsToCsv :: ReaderT Env2 IO (Vector DbMig)
+writeDbMigsToCsv =
+  ask >>= \env ->
+    let fp = T.home env.site <> T.csvName env.db
+     in liftIO $
+          getPassword >>= \pwd ->
+            case pwd of
+              Nothing ->
+                putStrLn "Password not set"
+                  *> pure V.empty
+              Just pwd2 ->
+                getConn MsSql pwd2 >>= \conn ->
+                  finally
+                    ( fetchMigrations conn >>= \result ->
+                        writeDbMigsToCsv' fp result
+                          *> putStrLn ("DbMigs written to CSV: " <> fp)
+                          *> pure (V.fromList result)
+                    )
+                    (C.close conn)
 
 -- azure :: Database -> IO ()
 -- azure db =
