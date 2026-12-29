@@ -1,1 +1,32 @@
 module Migrations.DB.Postgres where
+
+-- import qualified Data.Text as T
+-- import Hasql.Connection qualified as Connection
+-- import Hasql.Connection.Settings qualified as Settings
+-- import Hasql.Decoders qualified as D
+-- import Hasql.Encoders qualified as E
+-- import Hasql.Session qualified as Session
+-- import Hasql.Statement qualified as Statement
+-- import Hasql.Transaction qualified as Transaction
+-- import Hasql.Transaction.Sessions qualified as TransactionSessions
+-- import Pqi.Ffi qualified  -- from "pqi-ffi"
+
+-- connectToDB :: IO ()
+-- connectToDB =
+--   let
+--     connectionSettings :: Hasql.Connection.Settings
+--     connectionSettings =
+--       Hasql.Connection.settings
+--         "localhost"
+--         (fromInteger 5432)
+--         "Haskell-student"
+--         "Why-are-you-putting-credentials-in-code?-You-absolute-potato!"
+--         ""
+--   in do
+--     connectionResult <- Hasql.Connection.acquire connectionSettings
+--     case connectionResult of
+--       Left (Just errMsg) -> error $ StrictUTF8.toString errMsg
+--       Left Nothing -> error "Unspecified connection error"
+--       Right connection -> do
+--         putStrLn "Acquired connection!"
+--         Hasql.Connection.release connection
