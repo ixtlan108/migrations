@@ -1,14 +1,25 @@
+{-# LANGUAGE DeriveAnyClass #-}
+
 module Migrations.DB.MsSql where
 
+import Data.Text (Text)
 import Database.MSSQLServer.Connection (Connection)
 import qualified Database.MSSQLServer.Connection as C
 import Database.MSSQLServer.Query (FromRow)
 import qualified Database.MSSQLServer.Query as Q
-import Migrations.Types (Database (..), Env2 (..))
+import GHC.Generics (Generic)
+import Migrations.Types (Database (..))
+import qualified Migrations.Types as T
 import System.Environment (lookupEnv)
 
 user :: String
 user = "Satosh"
+
+data DbMig = DbMig
+  { version :: Int,
+    comment :: Text
+  }
+  deriving (Show, Generic, FromRow)
 
 getPassword :: IO (Maybe String)
 getPassword =

@@ -1,18 +1,51 @@
 {-# LANGUAGE DeriveAnyClass #-}
 
-module Migrations.Types where
+module Migrations.DB.Types where
 
 import Data.Csv (FromRecord (parseRecord), HasHeader (..), (.!))
 import Data.Text (Text)
 import Database.MSSQLServer.Query (FromRow)
 import GHC.Generics (Generic)
 
-data DbMig = DbMig
+data MsSqlMig = MsSqlMig
   { version :: Int,
     comment :: Text
   }
   deriving (Show, Generic, FromRow)
 
-instance FromRecord DbMig where
+instance FromRecord MsSqlMig where
   parseRecord v =
-    DbMig <$> v .! 0 <*> v .! 1
+    MsSqlMig <$> v .! 0 <*> v .! 1
+
+data CsvMig = CsvMig
+  { version :: Int,
+    comment :: Text
+  }
+  deriving (Show)
+
+instance FromRecord CsvMig where
+  parseRecord v =
+    CsvMig <$> v .! 0 <*> v .! 1
+
+data PgMig = PgMig
+  { version :: Int,
+    comment :: Text
+  }
+  deriving (Show)
+
+data Mig = M1 MsSqlMig | M2 PgMig | M3 CsvMig
+  deriving (Show)
+
+getVersion :: Mig -> Int
+getVersion (M1 m) = m.version
+getVersion (M2 m) = m.version
+getVersion (M3 m) = m.version
+
+getComment :: Mig -> Text
+getComment (M1 m) = m.comment
+getComment (M2 m) = m.comment
+getComment (M3 m) = m.comment
+
+demo :: [Mig]
+demo =
+  [M3 (CsvMig 1 "A"), M2 (PgMig 3 "B")]

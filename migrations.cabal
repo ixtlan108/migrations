@@ -63,6 +63,7 @@ library
     Migrations.Db
     Migrations.DB.Postgres
     Migrations.DB.MsSql
+    Migrations.DB.Csv
     Migrations.DB.Types
     Migrations.Migs
     Migrations.Options
