@@ -3,6 +3,7 @@
 module Migrations.DB.Types where
 
 import Data.Csv (FromRecord (parseRecord), HasHeader (..), (.!))
+import Data.Int (Int32)
 import Data.Text (Text)
 import Database.MSSQLServer.Query (FromRow)
 import GHC.Generics (Generic)
@@ -28,7 +29,7 @@ instance FromRecord CsvMig where
     CsvMig <$> v .! 0 <*> v .! 1
 
 data PgMig = PgMig
-  { version :: Int,
+  { version :: Int32,
     comment :: Text
   }
   deriving (Show)
