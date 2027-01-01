@@ -2,7 +2,8 @@
 
 module Migrations.DB.Types where
 
-import Data.Csv (FromRecord (parseRecord), HasHeader (..), (.!))
+-- import Data.Csv (FromRecord (parseRecord), HasHeader (..), (.!))
+import Data.Csv (FromRecord (parseRecord), (.!))
 import Data.Int (Int32)
 import Data.Text (Text)
 import Database.MSSQLServer.Query (FromRow)

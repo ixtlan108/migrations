@@ -1,8 +1,6 @@
 module Migrations.DB.Postgres where
 
 -- import qualified Data.Text as T
--- import qualified Hasql.Connection.Settings as Settings
--- import Hasql.Connection.Settings (Settings (..))
 
 import qualified Hasql.Connection as Connection
 import qualified Hasql.Connection.Settings as Settings
@@ -19,7 +17,6 @@ import qualified Pqi.Ffi as Ffi
 --
 -- import Hasql.Transaction qualified as Transaction
 -- import Hasql.Transaction.Sessions qualified as TransactionSessions
--- import Pqi.Ffi qualified  -- from "pqi-ffi"
 
 selectMigsSession :: Session [PgMig]
 selectMigsSession = Session.statement () selectMigsStatement
