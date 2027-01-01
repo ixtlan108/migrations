@@ -1,24 +1,28 @@
 module Migrations.DB.Postgres where
 
 -- import qualified Data.Text as T
--- import qualified Hasql.Connection as Conn
 -- import qualified Hasql.Connection.Settings as Settings
+-- import Hasql.Connection.Settings (Settings (..))
 
-import Hasql.Decoders (Result (..), Row (..))
+import qualified Hasql.Connection as Connection
+import qualified Hasql.Connection.Settings as Settings
+import Hasql.Decoders (Result, Row)
 import qualified Hasql.Decoders as D
 import qualified Hasql.Encoders as E
-import Hasql.Session (Session (..))
-import qualified Hasql.Session as S
-import Hasql.Statement (Statement (..))
+import Hasql.Session (Session)
+import qualified Hasql.Session as Session
+import Hasql.Statement (Statement)
 import qualified Hasql.Statement as Stat
 import Migrations.DB.Types (PgMig (..))
+import qualified Pqi.Ffi as Ffi
 
+--
 -- import Hasql.Transaction qualified as Transaction
 -- import Hasql.Transaction.Sessions qualified as TransactionSessions
 -- import Pqi.Ffi qualified  -- from "pqi-ffi"
 
 selectMigsSession :: Session [PgMig]
-selectMigsSession = S.statement () selectMigsStatement
+selectMigsSession = Session.statement () selectMigsStatement
 
 selectMigsStatement :: Statement () [PgMig]
 selectMigsStatement =
@@ -31,8 +35,55 @@ migDecoder :: Row PgMig
 migDecoder =
   PgMig
     <$> D.column (D.nonNullable D.int4)
-    <*> D.column (D.nonNullable D.text)
+    <*> D.column (D.nonNullable D.varchar)
 
+-- <*> D.column (D.nonNullable D.text)
+
+connectionSettings :: Settings.Settings
+connectionSettings =
+  mconcat
+    [ Settings.hostAndPort "localhost" 5432,
+      Settings.user "klaxton",
+      Settings.password "ok",
+      Settings.dbname "klaxton"
+    ]
+
+fetch :: IO [PgMig]
+fetch = do
+  Connection.acquire Ffi.adapter connectionSettings >>= \connectionResult ->
+    case connectionResult of
+      Left errMsg ->
+        putStrLn "error"
+          *> pure []
+      Right connection -> do
+        queryResult <- Connection.use connection selectMigsSession
+        Connection.release connection
+        case queryResult of
+          Right result -> return result
+          Left err -> error $ show err
+
+-- import qualified Hasql.Connection as Connection
+-- import qualified Hasql.Session as Session
+-- import qualified Hasql.Statement as Statement
+-- import qualified Hasql.Decoders as D
+-- import qualified Hasql.Encoders as E
+--
+-- main :: IO ()
+-- main = do
+--   Right connection <- Connection.acquire Pqi.Ffi.adapter connectionSettings
+--   result <- Connection.use connection mySession
+--   print result
+--   Connection.release connection
+--
+-- mySession :: Session [Int64]
+-- mySession = Session.statement () myStatement
+--
+-- myStatement :: Statement () [Int64]
+-- myStatement = Statement.Statement "SELECT 1" E.noParams (D.rowsVector (D.value D.int8)) True
+
+-- Connection.acquire Pqi.Ffi.adapter connectionSettings
+
+-------------------------------
 -- fetchFromDB :: IO [Task]
 -- fetchFromDB =
 --   let

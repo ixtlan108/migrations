@@ -39,7 +39,7 @@ data Mig = M1 MsSqlMig | M2 PgMig | M3 CsvMig
 
 getVersion :: Mig -> Int
 getVersion (M1 m) = m.version
-getVersion (M2 m) = m.version
+getVersion (M2 m) = fromIntegral m.version
 getVersion (M3 m) = m.version
 
 getComment :: Mig -> Text
