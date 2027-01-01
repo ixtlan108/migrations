@@ -45,19 +45,20 @@ connectionSettings =
       Settings.dbname "klaxton"
     ]
 
-fetch :: IO [PgMig]
+fetch :: IO (Either String [PgMig])
 fetch = do
   Connection.acquire Ffi.adapter connectionSettings >>= \connectionResult ->
     case connectionResult of
       Left errMsg ->
-        putStrLn "error"
-          *> pure []
+        pure $ Left $ show errMsg
       Right connection -> do
         queryResult <- Connection.use connection selectMigsSession
         Connection.release connection
         case queryResult of
-          Right result -> return result
-          Left err -> error $ show err
+          Right result ->
+            pure $ Right result
+          Left err ->
+            pure $ Left $ show err
 
 -- import qualified Hasql.Connection as Connection
 -- import qualified Hasql.Session as Session
